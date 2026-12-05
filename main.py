@@ -14,6 +14,7 @@
 # Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 #   mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 
+import hashlib
 import os
 from pathlib import Path
 
@@ -26,7 +27,13 @@ ENTRY = (
     "the silence is the best thing on the menu."
 )
 
+# Self-check pin: the entry text's sha256, so a silent edit to ENTRY (or a
+# mojibake re-encode) fails loudly instead of submitting a different sentence.
+ENTRY_SHA256 = "dfc55d384b480007b775fa4d7c73b898d648e33c05b00c1631c82669ccd5c94f"
+
 if __name__ == "__main__":
+    actual = hashlib.sha256(ENTRY.encode("utf-8")).hexdigest()
+    assert actual == ENTRY_SHA256, f"entry text changed: {actual}"
     out_dir = Path(OUTPUT_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
